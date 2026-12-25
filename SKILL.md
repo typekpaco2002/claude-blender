@@ -1,109 +1,94 @@
 ---
 name: claude-blender
-description: Build and render cinematic 3D documentary animations in Blender (4.2-4.5 LTS, Eevee Next) from a single prompt using Python scene scripts, procedural crater terrain, warm documentary lighting, smooth camera rigs, visual QC contact sheets, and optional RunPod RTX 4090 cloud GPU rendering. Use when the user asks for a 3D Blender animation, cinematic documentary 3D scene, or procedural Blender Python animation with Claude Code.
+description: Build and render realistic, cinematic 3D scenes in Blender 4.5 from one prompt, all in Python. Gets the real thing first (NASA 3D models, photos, height maps, star maps, satellite pictures), builds in small steps and shows a picture after every step, compares its own pictures with real photos before it may say "done", then renders. Use when the user asks for a 3D Blender animation, a space, history, nature or documentary scene, or wants an existing Blender scene to look more real.
 ---
 
 # claude-blender
 
-Create a cinematic 20-30 second 3D documentary animation in Blender purely from Python code:
-1. Claude designs a shot-by-shot scene script (`scene.py`) importing the bundled helpers in `scripts/`.
-2. Running `blender --python scene.py` opens the Blender GUI window with the entire 3D scene, animation, lighting, and cameras built so you can inspect it live.
-3. Running `blender -b scene.blend -a` renders the animation headless (locally in Eevee, or on a rented RunPod RTX 4090 GPU when your PC is weak).
-4. Claude renders key preview stills and a contact sheet (`scripts/sheet.py`), inspects every shot for clipping, z-fighting, dark/empty frames, or readability issues, fixes the script, and renders the final 16:9 (`1920x1080`) and optional 9:16 (`1080x1920`) camera passes at 30 fps.
+## Rule 1
 
-Read `reference/style.md` before writing `scene.py`.
+**If the real thing exists, get it before you build anything.**
+
+A model somebody measured, a height map, a photo, a sky chart: all of them beat what you remember. Our first Moon landing was built from memory. A viewer who knows 3D saw it at once: the Earth was a sphere with noise on it, the stars were square tiles, the ground had one point every 2 metres, and the engine had a flame it never had. Every one of these exists for free as a real file. Shapes made of code are for things that don't exist.
+
+## The four steps
+
+Copy this list into your plan and tick it off. Don't skip a step because the scene "looks good already".
+
+### 1. Find the real thing
+Write down everything that will be in the picture, and next to it the real source. Then get the files.
+
+```bash
+S=.claude/skills/claude-blender/scripts
+python $S/nasa.py list                                  # what the catalogue has
+python $S/nasa.py get moon-landing --out real           # sets and single files
+python $S/nasa.py model voyager --get 3 --out real      # search NASA's free 3D models
+python $S/nasa.py photos "saturn rings voyager" --get 6 --out real
+python $S/nasa.py earth 2026-07-20 --out real           # the whole Earth on that day
+```
+- Get at least **3 real photos** of the subject for step 3, in the light you want to have. No photo, no judgement.
+- Not space? Look for the same things elsewhere: openly licensed models, museum scans, national height maps, photos in the public domain. Read the licence every time. `credits.json` keeps the credit of every NASA file.
+- Write down the facts that decide the light: where the Sun stood, what colour it was, whether there was air. No air means black shadows, no haze and no soft edge on the horizon.
+- Tell the user what you found, what you could not find, and what you will therefore have to make up.
+
+### 2. Build it, one thing at a time
+Order: the ground, the light, the subject, its materials, the camera, the movement, then dust and air. **After each one, render one small picture (40 %, 32 samples, seconds), open it, look at it, show it to the user.** Never build three things and look once.
+
+- **Ground:** put the real heights in, and add detail in layers down to what the camera can see. A camera 2 m above the ground needs a point every 2 to 5 cm near it. Coarse far away, fine up close, in separate sheets.
+- **Contact:** measure, don't guess. Cast a ray down at every foot, wheel or leg and compare it with the ground. If you change the ground, measure again. Ours sank by 48 cm because the ground had moved twice after the measuring.
+- **Materials:** what a stranger notices first is a surface that is too clean. Foil has creases, metal has panels that are not quite flat, stones are half buried.
+- **Camera:** real lenses (24 to 85 mm), somewhere a person or a camera could be. Slow. A tiny shake when an engine runs.
+
+Helpers when there is nothing real to download: `scripts/terrain.py`, `scripts/lighting.py`, `scripts/camera.py` (see below). `examples/moon_landing/kit.py` has the realistic ones: ground from a height map, noise in octaves, craters, half-buried stones, creased foil, panels, dust that shoots away flat, star map, the Earth with air.
+
+### 3. Compare it with real photos
+**You are not allowed to say that it's done before this passes.**
+
+```bash
+python $S/compare.py add foot --real real/photos/as11-40-5917.jpg --ours out/f_0060.png
+python $S/compare.py wrong foot "our foil is smooth like a salad bowl, the real one is wrinkled"
+#   ... fix it, render again, add the new picture under the same name ...
+python $S/compare.py ok foot "creased foil, black shadow, grit on the rim: only the footprints are missing"
+python $S/compare.py check        # fails while a point is open or there are fewer than 3
+```
+- Same subject, same size, light from the same side. Turn your camera until it matches the photo.
+- Open the sheet and write what a **stranger** would see at once, not what you know you built. If you can start a fresh subagent, let it judge: it gets only the sheet and the question "which side is the photo, and what gave it away?"
+- Fix the biggest difference first: shape, then light, then surface, then detail.
+- Expect 5 to 15 rounds for a good film. One round is what made our first film look cheap.
+
+### 4. Render
+1. Render 3 to 5 seconds of the hardest shot at full size. Look for flicker, noise and jumps, and measure seconds per frame.
+2. Tell the user how long the whole film will take and what is still made up.
+3. Render to PNG frames, so that a stopped render goes on where it ended, then make the MP4 with ffmpeg.
+
+## The example: a whole Moon landing
+`examples/moon_landing/` is the complete film from our video as code: the real landing place, the real Sun, NASA's lunar module, 43 seconds in 8 shots. Read `kit.py` and `film.py` before you write a scene of your own; most of what you need is in there. How to run it: `examples/moon_landing/README.md`.
 
 ## What the user needs
-- Claude Code (requires a paid Claude plan).
-- Blender 4.2-4.5 LTS (free, open source; scripts target Blender 4.5 Eevee Next).
-- Python 3.10+, `ffmpeg` / `ffprobe` on PATH, and `pillow` (`pip install pillow`) for contact sheets.
-- Optional: a RunPod account to rent an RTX 4090 GPU pod if local rendering is slow.
+- Claude Code (needs a paid Claude plan) and Blender 4.5 LTS (free).
+- Python 3.10+, `ffmpeg`, `pip install pillow`. The Moon example also needs `pip install numpy opencv-python tifffile imagecodecs`.
+- **Cycles** (used by the example) looks real and wants a graphics card. **Eevee** is faster and simpler. On a weak computer rent a GPU by the hour, or render at 50 % first.
 
-## Core Blender Commands
-- **Open live in the Blender window** (builds the scene interactively and saves `scene.blend`):
-  ```bash
-  blender --python scene.py
-  ```
-- **Build headless and save `scene.blend`:**
-  ```bash
-  blender -b --python scene.py
-  ```
-- **Render headless from `scene.blend`:**
-  ```bash
-  blender -b scene.blend -a
-  ```
-- **Render a 5-second test slice (frames 1-150 at 30 fps):**
-  ```bash
-  blender -b scene.blend -s 1 -e 150 -a
-  ```
+## Helpers (`scripts/`)
+- `nasa.py`: search and download NASA's models, photos and maps (standard library only).
+- `compare.py`: real photo next to our picture, with a list that has to be closed.
+- `render.py`: `build | preview | render` for a `scene.py`. `sheet.py`: contact sheet of frames or of an MP4.
+- For drawn or invented worlds, Eevee: `lighting.py` (`configure_eevee`, `setup_documentary_rig`, `add_starfield`), `terrain.py` (`create_crater_terrain`, `scatter_boulders`, both with a `height_fn(x, y)`), `camera.py` (`create_camera`, `animate_push_in`, `animate_orbit`, `animate_crane`, `bind_camera_shots`, `create_vertical_pass_blend`). Their look is described in `reference/style.md`.
 
-## Shipped Helpers (`scripts/`)
-Import them directly inside `scene.py` by adding the skill's `scripts/` directory to `sys.path`:
-
-- **`scripts/lighting.py`** — Warm documentary lighting & Eevee Next setup:
-  - `configure_eevee(scene, width=1920, height=1080, fps=30, samples=32)` — configures `BLENDER_EEVEE_NEXT`, AgX color management (`Medium High Contrast`), raytracing/shadows, and subtle compositor `FOG_GLOW` bloom.
-  - `setup_documentary_rig(scene, key_color=(1.0, 0.52, 0.34), key_energy=5.5, rim_color=(1.0, 0.92, 0.80), world_color=(0.008, 0.012, 0.028), add_fog=True)` — builds the low coral/amber sun key light (`#D97757`-inspired), cream rim highlight, subtle cool blue-black fill, deep blue-black space/shadow world, and light atmospheric haze volume (optional, tuned so frames stay bright and crisp, never muddy).
-  - `add_starfield(count=500, radius=240.0)` — clean star dome for space/lunar scenes.
-- **`scripts/terrain.py`** — Procedural crater terrain with safe surface queries:
-  - `create_crater_terrain(name="LunarTerrain", size=140.0, subdivisions=140, seed=42, clear_center=(0.0, 0.0), clear_radius=9.0)` — generates a cratered terrain mesh with realistic raised rims, rolling lunar hills, subtle regolith micro-bump shader, and a guaranteed flat/clear landing zone around `clear_center`. Returns `(obj, height_fn)`.
-  - `scatter_boulders(height_fn, area_x=(-38, 38), area_y=(-38, 38), avoid_zones=[(0.0, 0.0, 10.0)], count=65, seed=7)` — scatters crisp angular boulders seated cleanly on `height_fn(x, y)` with zero floating or landing-zone clipping.
-- **`scripts/camera.py`** — Smooth documentary camera moves & multi-shot switching:
-  - `create_camera(name, lens=38.0)` — creates a camera with clean clip range (`0.1` to `1000.0`).
-  - `animate_push_in(cam, target_pos, start_pos, end_pos, f_start, f_end, ease="SINE")`
-  - `animate_orbit(cam, center, radius, z_start, z_end, angle_start_deg, angle_end_deg, f_start, f_end)`
-  - `animate_crane(cam, target_start, target_end, cam_start, cam_end, f_start, f_end)`
-  - `bind_camera_shots(scene, shots)` — binds `[(frame, cam_obj), ...]` via timeline markers so one `.blend` renders an entire multi-shot sequence cleanly.
-  - `create_vertical_pass_blend(src_blend, out_blend, width=1080, height=1920, lens_scale=0.78)` — saves a 9:16 vertical camera pass (`scene_vertical.blend`) tuned so the hero subject stays centered and readable in vertical framing.
-- **`scripts/render.py`** — CLI runner for build, preview stills, 5 s slice benchmark, full render, and MP4 encoding with ffmpeg.
-- **`scripts/sheet.py`** — Builds a labelled contact sheet JPG from rendered PNG frames or an MP4 for rapid 2x visual inspection.
-
-## Workflow
-
-### 1. Design the Scene (`scene.py`)
-Plan a clear 20-30 second (600-900 frames at 30 fps) cinematic documentary arc with 4-6 distinct shots:
-- Every hero model is built cleanly from beveled procedural primitives with readable silhouettes and clean satin/metallic/emissive materials.
-- Never include human faces, copyrighted logos, or real mission patches/insignia.
-- Always query `height_fn(x, y)` when placing or landing objects so feet/pads touch the surface with zero ground clipping.
-- Keep lighting readable in 1 second: warm coral/amber directional key light, cream edge highlights, deep blue-black shadows, and glowing emissive accents (beacons, thruster glow, cockpit/instrument lights).
-- Save both `scene.blend` (16:9 `1920x1080`, 30 fps) and `scene_vertical.blend` (9:16 `1080x1920`, 30 fps) at the end of `scene.py`.
-
-### 2. Build & Render Quick Keyframe Stills First
-Before rendering all 600-900 frames, build `scene.blend` and render 8-12 evenly spaced preview frames:
 ```bash
-python -X utf8 .claude/skills/claude-blender/scripts/render.py preview scene.py --frames 1,90,180,270,360,450,540,630,720,750 --out out/preview
-python -X utf8 .claude/skills/claude-blender/scripts/sheet.py out/preview out/preview_sheet.jpg
+blender --python scene.py          # open the scene in the Blender window
+blender -b scene.blend -a          # render without a window
 ```
-Open `out/preview_sheet.jpg` and inspect every single frame:
-- Is the hero subject bright, well-lit, and readable in 1 second?
-- Is there any black frame, empty sky frame, z-fighting, or object clipping through terrain?
-- Does the camera smoothly frame each story beat without clipping into geometry?
 
-Fix any flaw in `scene.py` and re-run preview until every frame passes cleanly.
+## What we got wrong, so you don't have to
+- **Flames:** the lunar module burned fuel whose flame is almost invisible in a vacuum. Only the inside of the engine glows. Look up what the real one looked like before you add fire, smoke or light.
+- **Dust without air** flies away flat along the ground and falls down at once when the engine stops. It makes no clouds and no curtains.
+- **Stars:** in a daylight photo from the Moon there are none, the ground is too bright. If you want them for the look, use the real star map, keep it dim, and say so.
+- **The Earth** from the Moon is a small, very bright, sharp ball: clouds from a satellite, a thin blue edge, a black night side.
+- **Glow, haze, warm light and grain** hide a weak scene for a moment. Take them out and compare again.
+- Blender 4.5: Eevee is `"BLENDER_EEVEE_NEXT"`; bloom is a Glare node in the compositor; `use_auto_smooth` is gone; Principled uses `"Emission Color"`, `"Emission Strength"` and `"Specular IOR Level"`; keep decals 5 mm off the surface; put a key on every frame when motion blur is on.
 
-### 3. Benchmark a 5-Second Slice Before Full Render
-Render frames 1-150 (5 seconds at 30 fps) and measure the wall-clock time:
-```bash
-python -X utf8 .claude/skills/claude-blender/scripts/render.py render scene.blend --start 1 --end 150 --out out/slice_5s
-```
-Multiply that time by (total frames / 150) to estimate the full render. On our Apollo 11 scene, 5 s took 149.6 s on an RTX 3080 and 148.0 s on a rented RunPod RTX 4090: per process, Eevee is limited by scene preparation more than by the GPU. If the estimate is too long or the PC has no dedicated GPU, render on a rented GPU pod and split the frame range across 3-4 Blender processes (`-s/-e` ranges), which is where a many-core pod wins.
-
-### 4. Full Render (16:9 + 9:16) & MP4 Assembly
-Render the full frame range headless and encode cleanly to H.264 MP4 at 30 fps:
-```bash
-python -X utf8 .claude/skills/claude-blender/scripts/render.py render scene.blend --out out/frames_16x9 --mp4 out/scene_16x9.mp4
-python -X utf8 .claude/skills/claude-blender/scripts/render.py render scene_vertical.blend --out out/frames_9x16 --mp4 out/scene_9x16.mp4
-python -X utf8 .claude/skills/claude-blender/scripts/sheet.py out/scene_16x9.mp4 out/final_sheet_16x9.jpg --step 2
-```
-Check `out/final_sheet_16x9.jpg` and verify zero flicker, zero z-fighting, zero ground clipping, and zero black frames.
-
-## Blender 4.5 LTS Gotchas (Avoid These Bugs)
-- Render engine identifier is `"BLENDER_EEVEE_NEXT"` (not `"BLENDER_EEVEE"`).
-- Eevee Next removed `scene.eevee.use_bloom`: use the Compositor `CompositorNodeGlare` with `glare_type = 'FOG_GLOW'`.
-- Mesh `use_auto_smooth` was removed in Blender 4.1+: use smooth shading with weighted normals or `EdgeSplit` / bevel modifiers instead.
-- On `Principled BSDF`, emission uses `"Emission Color"` and `"Emission Strength"` (not `"Emission"`), and specular uses `"Specular IOR Level"`.
-- For smooth camera/object animation, set keyframe interpolation explicitly (`BEZIER` or `LINEAR` as appropriate) and never leave overlapping coplanar faces (offset decals/panels by at least `0.005 m` to prevent z-fighting).
-
-## Honest Limits
-- Claude Code requires a paid Claude plan.
-- Procedural Python models excel at spacecraft, vehicles, architecture, terrain, maps, and clean documentary visuals — not photorealistic human faces or organic character sculpting.
-- Eevee Next on a weak laptop or integrated GPU can still take minutes for a 25-second 1080p render with volumetrics; renting a RunPod GPU pod solves this for cents per render.
+## Honest limits
+- Machines, places, planets and buildings work well. People, animals and faces don't.
+- A real model from an archive can be low in detail. The Moon example improves NASA's with creased foil and panels.
+- The example is close to the photos, not equal to them. There are no footprints and no astronauts.

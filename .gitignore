@@ -1,0 +1,7 @@
+__pycache__/
+examples/*/real/
+examples/*/site/
+examples/*/preview/
+examples/*/frames/
+examples/*/*.mp4
+*.part

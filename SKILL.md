@@ -90,5 +90,5 @@ blender -b scene.blend -a          # render without a window
 
 ## Honest limits
 - Machines, places, planets and buildings work well. People, animals and faces don't.
-- A real model from an archive can be low in detail. The Moon example improves NASA's with creased foil and panels.
+- A real model from an archive can be low in detail. The Moon example improves NASA's with creased foil and panels. Two surfaces gave it away in our own renders until they were put next to a photo: plates laid out like bricks (real ones are tall, narrow and in straight rows, with rivets along the seams) and foil made only of flat facets (it reads as camouflage; add soft folds with sharp creases). Look at the materials of an imported model one by one: a part with no match in your list stays plain white.
 - The example is close to the photos, not equal to them. There are no footprints and no astronauts.

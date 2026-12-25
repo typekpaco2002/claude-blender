@@ -91,28 +91,36 @@ def regolith(name="Regolith", albedo=None, half=1024.0, grain=1.0, base=(0.112, 
     bp = n("Bump", Strength=0.9, Distance=1.0, Height=h); d = n("BsdfDiffuse", Color=col, Roughness=1.0, Normal=bp.outputs[0]); o = n("OutputMaterial"); n.link(d.outputs[0], o.inputs[0]); return m
 
 ROOT = [None] # every skin is measured in metres from the lander, so foil and plates have one size everywhere
-def foil(name, color, rough=0.2, scale=9.0, tilt=0.55, dark=0.45, metal=1.0):
-    """Crinkled Kapton: every little facet is tilted its own way, so each one mirrors something else."""
+FOLD = 1.0
+def foil(name, color, rough=0.2, scale=9.0, tilt=0.55, dark=0.45, metal=1.0, spec=0.5, sharp=0.0):
+    """Crinkled Kapton: tilted facets plus soft folds with sharp creases. Flat facets alone look like camouflage, folds alone look like liquid gold. sharp = 0..1: small stiff wraps (feet, legs) want more facets."""
     m, n = mat(name); scale /= 1.35; tc = n("TexCoord", object=ROOT[0]).outputs["Object"]; g = n("NewGeometry"); w = n("TexNoise", Vector=tc, Scale=scale * 0.5, Detail=3.0)
     def warp(k):
         d = n("VectorMath", operation="SCALE"); n.link(w.outputs["Color"], d.inputs[0]); d.inputs["Scale"].default_value = k; e = n("VectorMath", operation="ADD"); n.link(tc, e.inputs[0]); n.link(d.outputs[0], e.inputs[1]); return e.outputs[0]
     acc = g.outputs["Normal"]
-    for sc, k in ((scale, tilt), (scale * 2.7, tilt * 0.7), (scale * 7, tilt * 0.35)):
+    for sc, k in (((scale, tilt * 0.75), (scale * 2.7, tilt * 0.55), (scale * 7, tilt * 0.30)) if sharp else ((scale * 0.36, tilt * 0.50), (scale * 1.0, tilt * 0.34), (scale * 3.2, tilt * 0.12))):
         v = n("TexVoronoi", Vector=warp(0.35 / scale * 2), Scale=sc); s = n("VectorMath", operation="SUBTRACT"); n.link(v.outputs["Color"], s.inputs[0]); s.inputs[1].default_value = (0.5, 0.5, 0.5)
         q = n("VectorMath", operation="SCALE"); n.link(s.outputs[0], q.inputs[0]); q.inputs["Scale"].default_value = k; e = n("VectorMath", operation="ADD"); n.link(acc, e.inputs[0]); n.link(q.outputs[0], e.inputs[1]); acc = e.outputs[0]
-    nn = n("VectorMath", operation="NORMALIZE"); n.link(acc, nn.inputs[0])
+    n0 = n("VectorMath", operation="NORMALIZE"); n.link(acc, n0.inputs[0])
+    hs = None # sheet folds: soft billows with sharp creases between them, so a facet has a gradient instead of one flat tone
+    for sc, k in ((scale * 0.13, 1.0), (scale * 0.34, 0.38), (scale * 0.95, 0.085)):
+        z = n("TexNoise", Vector=warp(0.5 / scale), Scale=sc, Detail=1.0, Roughness=0.4, Distortion=0.8).outputs[0]; rg = n.math("MULTIPLY", n.math("ABSOLUTE", n.math("SUBTRACT", z, 0.5)), k); hs = rg if hs is None else n.math("ADD", hs, rg)
+    nn = n("Bump", Strength=1.0, Distance=FOLD * tilt / scale * (11 * (1.0 - sharp) + 1.0), Height=hs, Normal=n0.outputs[0])
     big = n("TexNoise", Vector=tc, Scale=2.2, Detail=5.0, Roughness=0.6).outputs[0]; col = n.mix(n.ramp(big, [(0.35, 0.0), (0.68, 1.0)]), tuple(c * dark for c in color), color)
-    b = n("BsdfPrincipled", Base_Color=col, Metallic=metal, Roughness=rough, Normal=nn.outputs[0]); o = n("OutputMaterial"); n.link(b.outputs[0], o.inputs[0]); return m
+    b = n("BsdfPrincipled", Base_Color=col, Metallic=metal, Roughness=rough, Specular_IOR_Level=spec, Normal=nn.outputs[0]); o = n("OutputMaterial"); n.link(b.outputs[0], o.inputs[0]); return m
 
 def panel(name, color, rough=0.42, metal=0.75, size=0.42, var=0.35, buckle=0.05, black=0.0):
     """Thin aluminium plates: seams, rivets, every plate a little different and slightly buckled."""
     m, n = mat(name); T = n("TexCoord", object=ROOT[0]); tc = T.outputs["Object"]; sx = n("SeparateXYZ", Vector=tc); g = n("NewGeometry"); nr = n("SeparateXYZ", Vector=g.outputs["True Normal"])
     side = n.math("GREATER_THAN", n.math("ABSOLUTE", nr.outputs[0]), n.math("ABSOLUTE", nr.outputs[1])); u = n.math("ADD", n.math("MULTIPLY", sx.outputs[1], side), n.math("MULTIPLY", sx.outputs[0], n.math("SUBTRACT", 1.0, side))); flat = n.math("GREATER_THAN", n.math("ABSOLUTE", nr.outputs[2]), 0.75); vv = n.math("ADD", n.math("MULTIPLY", sx.outputs[2], n.math("SUBTRACT", 1.0, flat)), n.math("MULTIPLY", sx.outputs[1], flat)); cv = n("CombineXYZ", X=u, Y=vv)
-    br = n("TexBrick", Vector=cv.outputs[0], Scale=1.0, Mortar_Size=0.009, Mortar_Smooth=0.15, Bias=0.0, Brick_Width=size * 1.5, Row_Height=size, Color1=(0, 0, 0, 1), Color2=(1, 1, 1, 1), Mortar=(0.5, 0.5, 0.5, 1)); fac = br.outputs["Fac"]
-    ns = n("TexNoise", Vector=tc, Scale=3.0, Detail=6.0, Roughness=0.6).outputs[0]; dirt = n("TexNoise", Vector=tc, Scale=14.0, Detail=6.0, Roughness=0.75).outputs[0]
-    bw = n("RGBToBW", Color=br.outputs["Color"]).outputs[0]; k = n.math("ADD", n.math("MULTIPLY", bw, var), 1.0 - var * 0.6); col = n.mix(1.0, color, k, "MULTIPLY"); col = n.mix(n.math("LESS_THAN", bw, black), col, (0.030, 0.029, 0.028)) if black else col; col = n.mix(n.math("MULTIPLY", fac, 0.85), col, (0.02, 0.02, 0.022)); col = n.mix(1.0, col, n.ramp(dirt, [(0.3, 0.82), (0.7, 1.05)]), "MULTIPLY")
-    h = n.math("ADD", n.math("MULTIPLY", ns, buckle), n.math("MULTIPLY", fac, -0.02)); bp = n("Bump", Strength=0.7, Distance=1.0, Height=h)
-    ro = n.math("ADD", n.math("MULTIPLY", dirt, 0.22), rough - 0.1); b = n("BsdfPrincipled", Base_Color=col, Metallic=metal, Roughness=ro, Normal=bp.outputs[0]); o = n("OutputMaterial"); n.link(b.outputs[0], o.inputs[0]); return m
+    W, H, Z0 = size * 1.08, size * 3.1, size * 0.72 # tall narrow plates in straight rows, like on the photos (AS11-40-5927), not a brick wall
+    cv = n("CombineXYZ", X=u, Y=n.math("ADD", vv, Z0)); br = n("TexBrick", Vector=cv.outputs[0], Scale=1.0, Mortar_Size=0.006, Mortar_Smooth=0.2, Bias=0.0, Brick_Width=W, Row_Height=H, Color1=(0, 0, 0, 1), Color2=(1, 1, 1, 1), Mortar=(0.5, 0.5, 0.5, 1)); br.offset = 0.0; br.squash = 1.0; fac = br.outputs["Fac"]
+    fr = lambda x, p, o: n.math("MULTIPLY", n.math("ABSOLUTE", n.math("SUBTRACT", n.math("FRACT", n.math("ADD", n.math("DIVIDE", x, p), o)), 0.5)), p); du = n.math("SUBTRACT", fr(u, W, 0.5), 0.026); dv = n.math("SUBTRACT", 0.055, fr(vv, 0.11, 0.0)) # rivets: a row on each side of a seam
+    rv = n.ramp(n.math("SQRT", n.math("ADD", n.math("MULTIPLY", du, du), n.math("MULTIPLY", dv, dv))), [(0.0070, 1.0), (0.0105, 0.0)])
+    ns = n("TexNoise", Vector=tc, Scale=2.1, Detail=1.2, Roughness=0.35, Distortion=0.6).outputs[0]; dirt = n("TexNoise", Vector=tc, Scale=14.0, Detail=6.0, Roughness=0.75).outputs[0]
+    bw = n("RGBToBW", Color=br.outputs["Color"]).outputs[0]; k = n.math("ADD", n.math("MULTIPLY", bw, var), 1.0 - var * 0.6); col = n.mix(1.0, color, k, "MULTIPLY"); col = n.mix(n.math("LESS_THAN", bw, black), col, (0.030, 0.029, 0.028)) if black else col; col = n.mix(n.math("ADD", n.math("MULTIPLY", fac, 0.7), n.math("MULTIPLY", rv, 0.62), clamp=True), col, (0.03, 0.03, 0.032)); col = n.mix(1.0, col, n.ramp(dirt, [(0.3, 0.82), (0.7, 1.05)]), "MULTIPLY")
+    h = n.math("ADD", n.math("MULTIPLY", ns, buckle * 1.3), n.math("ADD", n.math("MULTIPLY", fac, -0.02), n.math("MULTIPLY", rv, 0.006))); bp = n("Bump", Strength=0.7, Distance=1.0, Height=h)
+    ro = n.math("ADD", n.math("MULTIPLY", dirt, 0.14), rough - 0.12); b = n("BsdfPrincipled", Base_Color=col, Metallic=metal, Roughness=ro, Normal=bp.outputs[0]); o = n("OutputMaterial"); n.link(b.outputs[0], o.inputs[0]); return m
 
 def plain(name, color, rough=0.5, metal=0.0, emit=0.0):
     m, n = mat(name); b = n("BsdfPrincipled", Base_Color=(*color, 1), Metallic=metal, Roughness=rough); o = n("OutputMaterial"); n.link(b.outputs[0], o.inputs[0])
@@ -153,9 +161,9 @@ def eagle(probes=True):
     """NASA's Apollo Lunar Module (NASA 3D Resources), with real-looking skins. Returns the empty that moves it; its origin is on the ground between the pads, the ladder leg points west (-x)."""
     before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=str(NASA / "lm.glb")); new = [o for o in bpy.data.objects if o not in before]
     root = link(bpy.data.objects.new('Eagle', None)); ROOT[0] = root
-    amber = foil("FoilAmber", (0.92, 0.50, 0.13), 0.20, 7.0, 0.62, 0.35); gold = foil("FoilGold", (0.98, 0.70, 0.27), 0.18, 8.0, 0.55, 0.45); black = foil("FoilBlack", (0.055, 0.052, 0.05), 0.32, 7.0, 0.5, 0.6, 0.6)
-    cabin = panel("Cabin", (0.40, 0.39, 0.37), 0.50, 0.45, 0.50, 0.60, 0.13, 0.22); cabin2 = panel("Cabin2", (0.30, 0.29, 0.27), 0.46, 0.55, 0.55, 0.7, 0.12, 0.38); dark = plain("Dark", (0.035, 0.035, 0.038), 0.45, 0.5); silver = plain("Silver", (0.62, 0.62, 0.63), 0.33, 0.95); strut = foil("Strut", (0.74, 0.30, 0.09), 0.26, 13.0, 0.50, 0.28); tank = panel("Tank", (0.60, 0.585, 0.55), 0.55, 0.12, 0.62, 0.16, 0.16); wrap = foil("FoilPad", (0.98, 0.66, 0.22), 0.15, 5.2, 0.85, 0.40); rod = plain("Rod", (0.62, 0.60, 0.56), 0.35, 0.9); nozzle = plain("Nozzle", (0.20, 0.18, 0.17), 0.42, 0.9); glass = plain("Glass", (0.02, 0.03, 0.05), 0.08, 0.6); white = plain("White", (0.75, 0.75, 0.74), 0.55)
-    MAP = {"blinn1SG": gold, "blinn4SG": strut, "blinn2SG": nozzle, "blinn6SG": dark, "initialShadingGr": cabin, "blinn9SG": amber, "blinn3SG": cabin2, "blinn7SG": silver, "blinn10SG": white}
+    amber = foil("FoilAmber", (0.92, 0.50, 0.13), 0.20, 7.0, 0.62, 0.35); gold = foil("FoilGold", (0.96, 0.52, 0.15), 0.16, 8.0, 0.55, 0.45); black = foil("FoilBlack", (0.020, 0.020, 0.023), 0.55, 7.0, 0.36, 0.7, 0.0, 0.16)
+    cabin = panel("Cabin", (0.40, 0.39, 0.37), 0.50, 0.45, 0.50, 0.60, 0.13, 0.22); cabin2 = panel("Cabin2", (0.30, 0.29, 0.27), 0.46, 0.55, 0.55, 0.7, 0.12, 0.38); dark = plain("Dark", (0.035, 0.035, 0.038), 0.45, 0.5); silver = plain("Silver", (0.62, 0.62, 0.63), 0.33, 0.95); strut = foil("Strut", (0.74, 0.30, 0.09), 0.26, 13.0, 0.50, 0.28, sharp=0.6); tank = panel("Tank", (0.47, 0.46, 0.445), 0.55, 0.12, 0.62, 0.16, 0.16); wrap = foil("FoilPad", (0.98, 0.66, 0.22), 0.15, 5.2, 0.85, 0.40, sharp=0.65); rod = plain("Rod", (0.62, 0.60, 0.56), 0.35, 0.9); nozzle = plain("Nozzle", (0.20, 0.18, 0.17), 0.42, 0.9); glass = plain("Glass", (0.02, 0.03, 0.05), 0.08, 0.6); white = plain("White", (0.75, 0.75, 0.74), 0.55)
+    bell = plain("BellMetal", (0.050, 0.044, 0.040), 0.52, 0.55); MAP = {"blinn5SG": bell, "blinn1SG": gold, "blinn4SG": strut, "blinn2SG": nozzle, "blinn6SG": dark, "initialShadingGr": cabin, "blinn9SG": amber, "blinn3SG": cabin2, "blinn7SG": silver, "blinn10SG": white}
     inner = link(bpy.data.objects.new("EagleTurn", None), root); inner.rotation_euler = (0, 0, math.radians(-90)); inner.scale = (SCALE,) * 3; inner.location = (0, 0, -0.10 * SCALE)
     for o in new:
         if o.type != "MESH": continue

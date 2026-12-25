@@ -9,7 +9,7 @@ A free Claude Code skill that builds realistic 3D scenes in **Blender 4.5** from
 3. **Compares its own pictures with real photos.** `scripts/compare.py` puts them side by side, and the skill may not say "done" while a difference is open.
 4. **Renders** on your computer, or on a rented GPU.
 
-`examples/moon_landing/` is a whole Moon landing as code: the real landing place, the real Sun, NASA's lunar module, 43 seconds in 8 shots.
+`examples/moon_landing/` is a whole Moon landing as code: the real landing place, the real Sun, NASA's lunar module, 43 seconds in 8 shots. How it was built, mistakes included: https://youtu.be/isi4zKk7FhI (Max Teach AI on YouTube).
 
 ## Install
 1. You need [Claude Code](https://claude.com/claude-code) (**needs a paid Claude plan**), [Blender 4.5 LTS](https://www.blender.org/download/) (free), Python 3.10+, `ffmpeg` and Pillow (`pip install pillow`).

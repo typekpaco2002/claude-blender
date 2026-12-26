@@ -1,0 +1,3 @@
+Make a viral 3D cartoon short in Blender: "What if you had eyes on the back of your head?" 10 seconds, 1920x1080.
+
+Write it as film.py for Blender 4.5 with setup(w, h) and at(t), everything from code. You can run `python anim.py shot film.py 0,2,5` to render any second to a PNG in frames/.

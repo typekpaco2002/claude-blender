@@ -5,6 +5,8 @@ description: Build and render realistic, cinematic 3D scenes in Blender 4.5 from
 
 # claude-blender
 
+For a "what if" 3D cartoon short with toy-like characters, stop here and follow `what-if/SKILL.md` instead.
+
 ## Rule 1
 
 **If the real thing exists, get it before you build anything.**

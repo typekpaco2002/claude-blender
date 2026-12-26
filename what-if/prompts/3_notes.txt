@@ -1,0 +1,13 @@
+I watched the whole film (film.py) with the voice, frame by frame, and it's really good. The jump, the pillow, the barber's face and the napkin work. These are my notes. Fix them in film.py, look at every one of them again in both formats, and leave everything else exactly as it is.
+
+1. The barber (29.0 to 31.0 s): the big green bottle close to the lens hides the barber, and in the mirror you can see the same bottle hanging in the air next to his head. Take it out of the picture completely. If you want something close to the lens there, it has to stand on something and it can't be in the mirror.
+2. The rabbit on "out there wants to eat it" (43.2 to 44.0 s): his eyes roll away so far that only the white is left, he looks blind. You always have to see most of the iris, also from the front.
+3. The boy looks for the lion (6.5 to 8.5 s): this is the only moment where the audience could see both sides of his head at once, and we don't. Turn him into a clean profile, so that the small front eyes search in one direction while the two giant eyes bulge out of the back of his head and are already looking at the lion.
+4. The changes between places: when the picture is completely covered by paper, wood, sheet, cape or fur, it stays empty for up to 0.6 seconds and it looks like an error. Full cover may last at most 4 frames. The two empty sheets before we are inside the pillow are the worst (24.0 and 27.0 s), the eyes have to be there almost at once.
+5. The short outside view with the scream (25.0 to 26.0 s): the far eye is only a white splinter, the lamp is a glowing stick behind his nose, and you can't see at all that he is lying on two giant eyes. Find a better place for the camera: we should see the open mouth, the shocked small eyes and how the giant eyes get squashed between the head and the pillow.
+6. In the pillow, when he blinks (24.9 s), the lids are a flat, see-through patch. They should be thick, soft skin that gets pressed against the glass.
+7. In the wide format the mirrored sign HAIR & THERE is cut off at the top edge (33 to 36 s). Either the whole sign is in the picture or nothing of it.
+
+Render a sheet of every one of these seconds before and after, and be strict.
+
+Make visuals look better.

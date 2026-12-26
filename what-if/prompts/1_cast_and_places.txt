@@ -1,0 +1,16 @@
+We're making a 3D cartoon short in Blender, only from code. story.md is the story, style.md is a rule book measured on ten viral shorts (use it for story, camera and acting; ignore the part about flat characters, ours are real 3D). This first step is only the cast and the places. No animation of the story yet.
+
+The look: a warm, expensive-looking 3D cartoon. Soft rounded shapes like vinyl toys, clean simple faces, big readable eyes that are wet and alive (cornea highlight, iris with depth, a real eyelid that closes), soft skin and cloth with a little subsurface, thick grass, real light with a clear key, a rim and soft shadows, and strong colours that belong together. It has to look like one film. Everything is ours: don't make anything that looks like a character or a set from somebody else's film.
+
+Write it as Python for Blender 4.5:
+- cast.py: one function per character that builds it and returns an object with named controls I can set for every frame: root position and turn, body lean, head turn and tilt, both arms and legs (bend at the elbow and the knee without the mesh breaking), brows, eyelids, where the eyes look, mouth shapes (closed, small open, wide open, smile, grimace), and for YOU the same controls for the two back eyes separately. For the lion also mane, tail and ears.
+- places.py: one function per place from story.md that builds the set, the light and the sky, so that a place can be switched on and off.
+- One test file that shows every character from the front, the side and the back, with four different expressions, and one test file that shows every place with the characters in it, at the most important moment of that place.
+
+kit.py has helpers (materials with nodes, sun, camera, aim, smooth). No image files, no internet, no add-ons: everything is made of code. A picture may take at most about 3 seconds to render at 1920x1080 and 48 samples on an RTX 3080, because there will be 1,500 of them.
+
+You can run `python anim.py shot cast_test.py 0,1,2` to render any second to a PNG in frames/, and `python anim.py sheet ...` for many moments on one picture (see the top of anim.py). Any file you render needs setup(w, h) and at(t). Look at every character and every place, from close up as well, and be a strict art director: necks that don't fit, hair that floats, dead eyes, flat light, empty corners, things that cut through each other. Fix them and look again. The two eyes on the back of the head are the reason why anybody clicks, so spend the most time there.
+
+It's done when I could put any of these pictures on a poster.
+
+Make visuals look better.

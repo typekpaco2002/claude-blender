@@ -1,0 +1,23 @@
+Turn story.md into the finished film with the cast and the places you built (cast.py, places.py). style.md is the rule book for story, camera and acting; only the part about flat characters doesn't apply, ours are real 3D. The voice is recorded: timing.json has the total length and the start and end of every single word, and the mouth shapes for the two lines the barber says himself (Rhubarb alphabet: A and X closed, B slightly open with teeth, C open, D wide open, E rounded, F small and pursed, G teeth on the lip, H tongue up). Those times win over everything. The voice may be recorded once more, so film.py never contains a second as a number: it reads timing.json and finds every moment by its word (the 2nd "eyes", "roll", "other" before "ones"), so that a new recording only shifts the film.
+
+Write it as film.py for Blender 4.5 with setup(w, h) and at(t), so that any second can be rendered on its own and always looks the same. It gets rendered twice from the same file, in 1920x1080 and in 1080x1920, so read the picture format in setup() and frame every shot for both. No captions and no sound, I add both later. In the vertical version keep the band around 70 % of the height free of anything important.
+
+I looked at every picture of the cast and the places and I love them. The two eyes, the lion's hair, the sign in the classroom and the barber are exactly right, so keep them as they are.
+
+What matters most:
+- 0.0 seconds: both giant eyes on the back of the head are wide open, close to us, and behind them the lion is frozen in the middle of his jump. It has to be funny with the sound off.
+- The two back eyes are the star. They look at whatever the sentence is about, they blink one after the other, they get jealous, tired, offended. The front face mostly doesn't notice.
+- Every word that names an action happens on that word: hide, wait, turn around, no, steal, copy, count, watch, lie down, roll over, close, blink, eat.
+- Acting before movement: a small wind-up, a stretch, a stop that settles. Nobody just stands and waits, but when a face does something, the camera rests. The camera moves about half of the time.
+- The picture changes about every three seconds. Almost no hard cuts: the camera slides behind something, passes through an eye or the lights go out.
+- "Right on your eyes" was the weak picture. Shoot it from inside the pillow: soft white all around, and the two giant eyes get pressed flat against the lens, look left, look right, and blink with difficulty. Then the short outside view with the scream. On "the other two" the same shot again with the small front eyes, and cut to the back eyes that stare at the ceiling, very awake.
+- In the first picture the lion is close and big enough to read his face on a phone: he was sure of himself a moment ago, and now he sees that he's been seen.
+- The rabbit: the hawk's shadow has to be clear at once, dark and moving over the meadow, and the rabbit's eye follows the hawk, the fox's tail and the snake one after the other while he keeps chewing.
+- Seven places with clearly different light. Every place has something alive in the background and something close to the lens.
+- The last picture flows into the first one.
+
+A frame may take at most about 3 seconds at 1920x1080 and 48 samples on this PC. Only build the place that is on screen. Nothing may flicker from one frame to the next: grass, leaves and textures stay the same and only move with the wind.
+
+Check it with `python anim.py shot film.py 0,2.5,5` (add --size 1080x1920 for the vertical one) and `python anim.py sheet film.py 7 9 12` for 12 frames between second 7 and 9. Look at every shot, at every change between two places and at every contact: feet on the ground, hands on things, eyelids over the eyes, nothing that cuts through something else. Fix what looks wrong and look again. It's done when it's a film I could publish.
+
+Make visuals look better.

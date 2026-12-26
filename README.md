@@ -11,6 +11,10 @@ A free Claude Code skill that builds realistic 3D scenes in **Blender 4.5** from
 
 `examples/moon_landing/` is a whole Moon landing as code: the real landing place, the real Sun, NASA's lunar module, 43 seconds in 8 shots. How it was built, mistakes included: https://youtu.be/isi4zKk7FhI (Max Teach AI on YouTube).
 
+`what-if/` is a second skill in this repo: a "what if you had eyes on the back of your head" 3D cartoon short, with characters, seven places and all the code of a finished 51-second film. No image files and no video generator. See below.
+
+![Characters and places, all made by code](what-if/example/cast_and_places.jpg)
+
 ## Install
 1. You need [Claude Code](https://claude.com/claude-code) (**needs a paid Claude plan**), [Blender 4.5 LTS](https://www.blender.org/download/) (free), Python 3.10+, `ffmpeg` and Pillow (`pip install pillow`).
 2. In your project folder:
@@ -21,6 +25,16 @@ A free Claude Code skill that builds realistic 3D scenes in **Blender 4.5** from
    > Use the claude-blender skill. I want to see Voyager 1 flying past the rings of Saturn.
 
 It works best when you look at its pictures and tell it what is wrong.
+
+### The what-if cartoon skill
+Copy its folder next to the main skill, so Claude Code finds it by its name:
+```bash
+cp -r .claude/skills/claude-blender/what-if .claude/skills/what-if
+```
+Then tell it your idea, for example:
+> Use the what-if skill. What if you had a frog's tongue?
+
+It needs an NVIDIA RTX card (about 3 seconds per frame on an RTX 3080). You bring the voice, the music and the sound effects.
 
 ## Weak PC? Rent a RunPod RTX 4090 GPU
 If your computer has no fast graphics card, rendering crawls. You can copy your `scene.blend` to a rented **RunPod RTX 4090** pod ($0.89/hour when we used it, billed while the pod runs) and render there headless. Use the same Blender series (4.5) on the pod as on your PC.

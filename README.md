@@ -13,6 +13,10 @@ A free Claude Code skill that builds realistic 3D scenes in **Blender 4.5** from
 
 `what-if/` is a second skill in this repo: a "what if you had eyes on the back of your head" 3D cartoon short, with characters, seven places and all the code of a finished 51-second film. No image files and no video generator. See below.
 
+`one-night/` is a third skill: you write one page in the evening, Claude builds a 3D film while you sleep, and a second Claude that has never seen it plays the strict director after every version. Our night made the film below, the whole code is in there. See below.
+
+![Camera seven, a film made in one night, only code](one-night/example/film.jpg)
+
 ![Characters and places, all made by code](what-if/example/cast_and_places.jpg)
 
 ## Install
@@ -35,6 +39,15 @@ Then tell it your idea, for example:
 > Use the what-if skill. What if you had a frog's tongue?
 
 It needs an NVIDIA RTX card (about 3 seconds per frame on an RTX 3080). You bring the voice, the music and the sound effects.
+
+### The one-night skill
+```bash
+cp -r .claude/skills/claude-blender/one-night .claude/skills/one-night
+```
+Then tell it your story, for example:
+> Use the one-night skill. A lighthouse keeper finds out that somebody else is turning the light. I want to start it tonight and stop at 7:00.
+
+It builds the actors and the film, sends in a new director after every fix, and in the morning a blind test picks the best version. Our night was 12 Claude runs, from 2:00 to 8:14, and $63 at API prices, so it eats a lot of a paid plan. Start with one round.
 
 ## Weak PC? Rent a RunPod RTX 4090 GPU
 If your computer has no fast graphics card, rendering crawls. You can copy your `scene.blend` to a rented **RunPod RTX 4090** pod ($0.89/hour when we used it, billed while the pod runs) and render there headless. Use the same Blender series (4.5) on the pod as on your PC.

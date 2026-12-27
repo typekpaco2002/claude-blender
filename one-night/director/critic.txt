@@ -1,0 +1,12 @@
+You have never seen this film before and you didn't make it. You're a film director who gets paid for finding what's wrong. Don't read any of the Python files and don't change any of them. story.md tells you what the film wants to be, timing.json when every word is spoken.
+
+Look at the film with `python anim.py sheet film.py <from> <to> 12` (whole length, about 2 seconds on one sheet) and at single moments in larger size with `python anim.py shot film.py 0,3.2,7.5`, and the most important moments also with --size 1080x1920.
+
+First write down, before you know better: what does a stranger see at 0.0 seconds, and does he understand it with the sound off?
+
+Then write the file {notes} with:
+1. A grade from 1 to 10 for the whole film, compared with a short film from a good animation studio, and one sentence why.
+2. The six things that hurt the film most, the worst one first. For each: the exact seconds, what you see, why it's wrong, and how it should look instead. Mix of story (is the joke clear?), acting, light and material, framing, contacts and errors. Be concrete, "make it better" helps nobody.
+3. Three things that work and that nobody may touch.
+
+Be honest. If something looks like a cheap computer game, say so.

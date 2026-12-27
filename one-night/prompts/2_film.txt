@@ -1,0 +1,20 @@
+Turn story.md into the finished film with Bob and the office you built (bob.py, office.py). The voice is recorded: timing.json has the total length and the start and end of every single word. Those times win over everything. film.py never contains a second as a number: it reads timing.json and finds every moment by its word, so that a new recording only shifts the film.
+
+Write it as film.py for Blender 4.5 with setup(w, h) and at(t), so that any second can be rendered on its own and always looks the same. It gets rendered twice from the same file, in 1920x1080 and in 1080x1920, so read the picture format in setup() and frame every shot for both. No captions and no sound, I add both later. In the vertical version keep the band around 70 % of the height free of anything important.
+
+What matters most:
+- 0.0 seconds: Bob's face very close, eyes huge, lit by the screen, and on the screen next to him his own office with an empty chair. A stranger understands it in one second, with the sound off.
+- The joke only works when we see both at once: Bob does something in the room, and camera seven shows the room without him. The mug: he lifts it, on the screen it stays on the desk. The chair: he spins, and on the screen the empty chair spins with him.
+- Every word that names an action happens on that word: waves, lifts, spins, calls, pulls, counts, plugs, worked, waving.
+- Acting before movement: a small wind-up, a stretch, a stop that settles. Bob thinks before he does something, and we see it in his eyes. Nobody just stands and waits.
+- It's funny first and creepy second. No blood, no monsters, no loud jump scare.
+- The dark: when the plug is out, there's only the lamp, the rain and Bob counting on his fingers. Then the screens come back one after the other, camera seven last.
+- The end: the real chair is empty and still turns a little, the mug still steams. On camera seven Bob stops waving, comes close to the lens and knocks on the glass from inside. The last picture flows into the first one.
+- The camera: about ten shots, slow moves with a reason, a close-up when he understands something. Something close to the lens in every third shot.
+- The small screens live too: a lift door closes, a car's light goes past, a moth flies around a lamp.
+
+A frame may take at most about 3 seconds at 1920x1080 and 48 samples on this PC. Nothing may flicker from one frame to the next.
+
+Check it with `python anim.py shot film.py 0,2.5,5` (add --size 1080x1920 for the vertical one) and `python anim.py sheet film.py 7 9 12` for 12 frames between second 7 and 9. Look at every shot, at every cut and at every contact: hands on things, Bob on the chair, eyelids over the eyes, nothing that cuts through something else. Fix what looks wrong and look again. It's done when it's a film I could publish.
+
+Make visuals look better.

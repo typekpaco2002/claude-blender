@@ -1,0 +1,17 @@
+You have one night. Tonight you make a 33-second 3D film in Blender, only from code, and in the morning I want to be proud of it. story.md is the story, timing.json has the recorded voice with the start and end of every word. This first round is Bob and his office, no story animation yet.
+
+The look: a real film, shot at 3 in the morning. The room has to look like a photograph: worn plastic, fingerprints and dust on the glass, scratched metal, a wool jumper, cables, paper with real edges, coffee stains, rain running down the window, soft shadows, small light sources with a reason. Cold light from the monitors, one warm lamp, dark corners you still can read. Bob is a stylised character in that real room: big head, very big wet eyes with eyelids, soft skin that lets a little light through, a thin moustache, cloth with folds. Everything is ours: don't make anything that looks like a character or a set from somebody else's film.
+
+Write it as Python for Blender 4.5:
+- bob.py: a function that builds Bob and returns an object with named controls I can set for every frame: root position and turn, lean, head turn and tilt, both arms and hands (they have to reach the mug, the phone, the plug and the desk), legs, brows, upper and lower eyelids, where the eyes look, mouth shapes (closed, small open, wide open, worried, happy smile), cap.
+- office.py: the office with a chair that turns, a mug that can be lifted, a phone with a receiver and a cord, a plug that can be pulled out, nine monitors that can be switched on and off one by one, the lamp, the wall clock, the rain. And the eight quiet places for the other cameras, each one small and simple but real enough to look good on a little screen.
+- The screens show real 3D, not image files. One way: build a second copy of the office (and the small places) far away and let the screen surface look into it like a window, with a slightly greenish picture, scan lines, noise and a small "CAM 7" and the time in the corner. If you find a better way that still renders any second on its own, take it. Camera seven looks down from the top corner of the room, so it shows the desk, the chair and the back wall of the monitors.
+- One test file that shows Bob from the front, the side and the back with five expressions, and one that shows the office from six camera positions with him in it.
+
+kit.py has helpers (materials with nodes, sun, camera, aim, smooth). No image files, no internet, no add-ons. A picture may take at most about 3 seconds to render at 1920x1080 and 48 samples on an RTX 3080, because there will be 1,000 of them.
+
+You can run `python anim.py shot bob_test.py 0,1,2` to render any second to a PNG in frames/, and `python anim.py sheet ...` for many moments on one picture (see the top of anim.py). Any file you render needs setup(w, h) and at(t). Look at everything, also from close up, and be a strict art director: dead eyes, a neck that doesn't fit, plastic skin, flat light, empty corners, things that cut through each other, a screen that looks pasted on. Fix it and look again. Bob's face in the light of the monitor is the picture everybody will see first, so spend the most time there.
+
+It's done when I could put any of these pictures on a poster.
+
+Make visuals look better.

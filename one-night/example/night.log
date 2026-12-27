@@ -1,0 +1,31 @@
+01:59:56 start 1_cast
+02:55:36 end   1_cast 56 min, success, looked 80x, $11.14
+02:55:36 start 2_film
+03:39:35 end   2_film 44 min, success, looked 84x, $8.35
+03:40:09 kept  rounds/01: 14 pictures
+03:40:09 start 3_director
+03:51:52 end   3_director 12 min, success, looked 54x, $1.16
+03:51:52 start 4_fix
+04:22:21 end   4_fix 30 min, success, looked 37x, $5.79
+04:22:58 kept  rounds/02: 14 pictures
+04:22:58 start 5_director
+04:36:30 end   5_director 14 min, success, looked 49x, $1.16
+04:36:30 start 6_fix
+05:13:46 end   6_fix 37 min, success, looked 64x, $8.21
+05:14:23 kept  rounds/03: 14 pictures
+05:14:23 start 7_director
+05:29:57 end   7_director 16 min, success, looked 58x, $1.45
+05:29:57 start 8_fix
+06:11:26 end   8_fix 41 min, success, looked 73x, $7.54
+06:12:04 kept  rounds/04: 14 pictures
+06:12:04 start 9_director
+06:29:19 end   9_director 17 min, success, looked 56x, $1.32
+06:29:19 start 10_fix
+07:03:56 end   10_fix 35 min, success, looked 54x, $7.74
+07:04:33 kept  rounds/05: 14 pictures
+07:04:33 start 11_director
+07:19:52 end   11_director 15 min, success, looked 56x, $1.32
+07:19:52 start 12_fix
+08:13:15 end   12_fix 53 min, success, looked 64x, $8.10
+08:13:54 kept  rounds/06: 14 pictures
+08:13:54 night over

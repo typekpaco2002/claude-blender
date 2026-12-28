@@ -1,0 +1,1 @@
+Make a Roblox-style animated short from story.md in Blender 4.5, as Python code. Save it as first.py with setup(w, h) and at(t). timing.json has the length and the time of every word. kit.py has a few helpers, and you can look at any second with `python anim.py shot first.py 0,20,58`. Do it in one go, a first version is enough.

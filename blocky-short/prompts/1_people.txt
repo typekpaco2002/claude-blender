@@ -1,0 +1,19 @@
+Tonight we make a film of a minute and a half in Blender, only from code. story.md is the story, timing.json has the recorded voice with the start and end of every word. Your part is the people. Another Claude is building the street at the same time in town.py, so don't touch that file.
+
+Write people.py for Blender 4.5: a function that builds a blocky person from a few choices (skin, hair shape, clothes, extras) and returns an object with named controls that can be set for every frame: root position and turn, lean, head turn and tilt, both arms (shoulder and elbow, so hands can reach, hold and carry things), both legs with knees, blink, where the eyes look, brows, and at least ten mouth shapes and moods (calm, scared, terrified, sleepy, whispering, small smile, big laugh, shouting, eyes shut tight, surprised). The face is drawn on the front of the head but it's alive: it has a wet shine in the eyes, it can look anywhere, and it changes smoothly or snaps, as I like. Helpers for tiptoe walk, run, push, carry and wave that never slide on the ground.
+
+Then build MILO (with pillow shoes that squash when he steps, and a version with one pillow missing), THE ICE CREAM MAN, MRS. OLSEN and six neighbours, and his bowling ball: dark blue with a swirl and three holes.
+
+Milo carries the film, so he gets the most time: he has to be somebody you love after one second. The hair has strands, the pyjamas have folds, seams and buttons, the pillows look soft.
+
+The look: a small film, not a game. Think of a miniature town built by people who love it, filmed with a real camera: matt and satin plastic with soft round edges that catch the light, painted wood, wet asphalt with small stones and patched cracks, warm windows with something behind them, moonlight and a bit of haze in the air, shadows with colour in them, a shallow depth of field, something close to the lens. Nothing is empty, nothing is perfectly clean, nothing is a bare box. Everything is ours: no logos and nothing that belongs to a game or somebody else's film.
+
+kit.py has helpers (materials with nodes, sun, camera, aim, smooth). No image files, no internet, no add-ons: every surface and every face is made in code. A picture may take at most about 2 seconds to render at 1920x1080 and 40 samples on an RTX 3080, because there will be 2,600 of them.
+
+You can run `python anim.py shot <file>.py 0,1,2` to render any second to a PNG in frames/, and `python anim.py sheet <file>.py 0 3 12` for many moments on one picture (see the top of anim.py). Any file you render needs setup(w, h) and at(t). Look at everything, also from close up, and be a strict art director: flat light, dead faces, bare boxes, things that cut through each other, toy-like emptiness. Fix it and look again.
+
+One test file, people_test.py: everybody side by side, Milo close up with all his moods, Milo in the light of the moon and of a warm window, Milo carrying the ball, the walk from the side.
+
+It's done when I could put Milo on a poster.
+
+Make visuals look better.

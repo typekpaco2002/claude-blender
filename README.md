@@ -15,6 +15,10 @@ A free Claude Code skill that builds realistic 3D scenes in **Blender 4.5** from
 
 `one-night/` is a third skill: you write one page in the evening, Claude builds a 3D film while you sleep, and a second Claude that has never seen it plays the strict director after every version. Our night made the film below, the whole code is in there. See below.
 
+`blocky-short/` is a fourth skill: a blocky toy-people short, the style that fills the Shorts feed, with your own town and your own characters. One Claude builds the people, a second one the street, and a third one that has never seen the film says what is wrong. See below.
+
+![Don't wake the street, an 89-second film, only code](blocky-short/example/film.jpg)
+
 ![Camera seven, a film made in one night, only code](one-night/example/film.jpg)
 
 ![Characters and places, all made by code](what-if/example/cast_and_places.jpg)
@@ -48,6 +52,15 @@ Then tell it your story, for example:
 > Use the one-night skill. A lighthouse keeper finds out that somebody else is turning the light. I want to start it tonight and stop at 7:00.
 
 It builds the actors and the film, sends in a new director after every fix, and in the morning a blind test picks the best version. Our night was 12 Claude runs, from 2:00 to 8:14, and $63 at API prices, so it eats a lot of a paid plan. Start with one round.
+
+### The blocky-short skill
+```bash
+cp -r .claude/skills/claude-blender/blocky-short .claude/skills/blocky-short
+```
+Then finish one sentence, for example:
+> Use the blocky-short skill. In my town, nobody is allowed to open the red door.
+
+It writes the one-page story with you, times your voice, builds the people and the street at the same time and then the film, for 16:9 and 9:16 from one file. The whole example film is in there as code (the voice isn't). You need an NVIDIA RTX card and a paid Claude plan. Our night was 12 Claude runs and about $66 at API prices, so on a small plan start with one critic and one fix.
 
 ## Weak PC? Rent a RunPod RTX 4090 GPU
 If your computer has no fast graphics card, rendering crawls. You can copy your `scene.blend` to a rented **RunPod RTX 4090** pod ($0.89/hour when we used it, billed while the pod runs) and render there headless. Use the same Blender series (4.5) on the pod as on your PC.

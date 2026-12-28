@@ -1,0 +1,22 @@
+Tonight we make a film of a minute and a half in Blender, only from code. story.md is the story, timing.json has the recorded voice with the start and end of every word. Your part is the street. Another Claude is building the people at the same time in people.py, so don't touch that file. A person is about 1.5 metres tall, Milo 1.15.
+
+Write town.py for Blender 4.5: a function that builds the street and returns an object with named controls that can be set for every frame:
+- breath: the whole road rises and sinks like a chest, and everything that stands on it (lamps, cars, hedges, letter boxes, the truck) rides along. One number for the phase and one for the strength. A helper that tells me the height of the road at any point, so people can stand on it.
+- the face: both manhole covers slide aside (0 to 1), eyelids made of asphalt, two enormous wet eyes that can look at any point and have pupils that grow and shrink, and the zebra crossing opens as a mouth with the white stripes as teeth, a dark throat and a soft pink tongue behind it. It needs moods: asleep, awake and huge, sleepy puppy, happy, chewing, a burp. When it's asleep, nobody who doesn't know can see that there's a face.
+- every window can be switched on by itself, the lamps too, and the time of day goes from deep night with a moon to a golden Friday afternoon.
+- house number nine can be gone (only the gate and the number) or there.
+- Milo's room (bed, a shelf that isn't straight, toys, a window to the street) and the staircase down to the front door, the ice cream truck with a brass bell that swings, and three more cars that can be pushed.
+
+The face of the street in the night is the poster of the film. Spend the most time there: the eyes have veins, a wet rim, reflections of the lamps and the moon, and the asphalt around them wrinkles.
+
+The look: a small film, not a game. Think of a miniature town built by people who love it, filmed with a real camera: matt and satin plastic with soft round edges that catch the light, painted wood, wet asphalt with small stones and patched cracks, warm windows with something behind them, moonlight and a bit of haze in the air, shadows with colour in them, a shallow depth of field, something close to the lens. Nothing is empty, nothing is perfectly clean, nothing is a bare box. Everything is ours: no logos and nothing that belongs to a game or somebody else's film.
+
+kit.py has helpers (materials with nodes, sun, camera, aim, smooth). No image files, no internet, no add-ons: every surface and every face is made in code. A picture may take at most about 2 seconds to render at 1920x1080 and 40 samples on an RTX 3080, because there will be 2,600 of them.
+
+You can run `python anim.py shot <file>.py 0,1,2` to render any second to a PNG in frames/, and `python anim.py sheet <file>.py 0 3 12` for many moments on one picture (see the top of anim.py). Any file you render needs setup(w, h) and at(t). Look at everything, also from close up, and be a strict art director: flat light, dead faces, bare boxes, things that cut through each other, toy-like emptiness. Fix it and look again.
+
+One test file, town_test.py: the street at night and in the afternoon from six camera positions, asleep and awake, close to one eye, the mouth open from Milo's height, Milo's room, the stairs.
+
+It's done when I could put any of these pictures on a poster.
+
+Make visuals look better.

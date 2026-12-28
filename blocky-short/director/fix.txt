@@ -1,0 +1,9 @@
+This is your film (film.py, people.py, town.py). A director who had never seen it before watched it and wrote {notes}. He's strict, and he's usually right.
+
+Fix the six points, the worst one first. Look at every one of those seconds before and after (`python anim.py sheet film.py <from> <to> 12`, `python anim.py shot film.py 3.2,7.5`, and for framing also --size 1080x1920). What he says works stays exactly as it is. When you fix one thing, check the shot before and after it too, so that nothing else breaks. If you think he's wrong about a point, say why and leave it.
+
+The rules stay: every moment is found by its word in timing.json, any second renders on its own and always looks the same, at most about 2 seconds for a frame at 1920x1080 and 40 samples, no image files, nothing flickers.
+
+At the end, tell me in a few plain sentences what you changed and what was harder than you thought.
+
+Make visuals look better.

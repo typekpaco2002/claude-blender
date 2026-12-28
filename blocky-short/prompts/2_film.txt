@@ -1,0 +1,18 @@
+Turn story.md into the finished film with the people and the street that are already built (people.py, town.py). The voice is recorded: timing.json has the total length and the start and end of every single word, and the mouth shapes for the two spoken lines (the ice cream man's whisper, the street's question). Those times win over everything. film.py never contains a second as a number: it reads timing.json and finds every moment by its word, so that a new recording only shifts the film.
+
+Write it as film.py for Blender 4.5 with setup(w, h) and at(t), so that any second can be rendered on its own and always looks the same. It gets rendered twice from the same file, in 1920x1080 and in 1080x1920, so read the picture format in setup() and frame every shot for both. No captions and no sound, I add both later. In the vertical version keep the band around 70 % of the height free of anything important.
+
+What matters most:
+- Every moment in "Moments that have to land" works with the sound off.
+- About 40 shots. These stories live from a new picture on almost every sentence, but no shot is there just to be a cut. Wide, close, from above, from the street's own point of view. Slow moves with a reason, and once the camera runs with him.
+- Every word that names a thing or an action shows it on that word.
+- Acting before movement: a small wind-up, a stretch, a stop that settles. Milo thinks before he does something and we see it in his face. Nobody just stands and waits, also not in the background.
+- It's funny and warm, with ten really scary seconds in the middle. No blood, nobody gets hurt.
+- The silence after "stopped breathing" and the light: night is blue with warm windows, the eyes light him from below, Friday is gold.
+- The last picture flows into the first one.
+
+A frame may take at most about 2 seconds at 1920x1080 and 40 samples on this PC. Nothing may flicker from one frame to the next.
+
+Check it with `python anim.py shot film.py 0,2.5,5` (add --size 1080x1920 for the vertical one) and `python anim.py sheet film.py 7 9 12` for 12 frames between second 7 and 9. Look at every shot, at every cut and at every contact: hands on things, feet on the breathing road, nothing that cuts through something else. Fix what looks wrong and look again. It's done when it's a film I could publish.
+
+Make visuals look better.
